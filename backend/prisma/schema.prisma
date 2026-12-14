@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model School {
+  id        String   @id @default(cuid())
+  schoolId  String   @unique
+  name      String
+  email     String?  @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  users     User[]
+  examResults ExamResult[]
+  classes     SchoolClass[]
+  attendances Attendance[]
+  feeVouchers FeeVoucher[]
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      UserRole @default(STUDENT)
+  schoolId  String?
+  school    School?  @relation(fields: [schoolId], references: [id])
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  examResults ExamResult[]
+  attendances Attendance[]
+  feeVouchers FeeVoucher[]
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  SCHOOL_ADMIN
+  TEACHER
+  STUDENT
+}
+
+
+model ExamResult {
+  id            String       @id @default(cuid())
+  schoolId      String
+  classId       String?
+  studentId     String
+  examName      String
+  subject       String
+  marksObtained Int
+  totalMarks    Int          @default(100)
+  createdAt     DateTime     @default(now())
+  school        School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  schoolClass   SchoolClass? @relation(fields: [classId], references: [id], onDelete: SetNull)
+  student       User         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+
+model SchoolClass {
+  id          String       @id @default(cuid())
+  schoolId    String
+  name        String
+  section     String       @default("A")
+  createdAt   DateTime     @default(now())
+  school      School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  attendances Attendance[]
+  feeVouchers FeeVoucher[]
+  examResults ExamResult[]
+
+  @@unique([schoolId, name, section])
+}
+
+
+model Attendance {
+  id          String      @id @default(cuid())
+  schoolId    String
+  classId     String
+  studentId   String
+  date        String
+  status      String
+  createdAt   DateTime    @default(now())
+  school      School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  schoolClass SchoolClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  student     User        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, classId, studentId, date])
+}
+
+
+model FeeVoucher {
+  id          String       @id @default(cuid())
+  schoolId    String
+  classId     String?
+  studentId   String
+  month       String
+  amount      Int
+  status      String       @default("UNPAID")
+  createdAt   DateTime     @default(now())
+  school      School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  schoolClass SchoolClass? @relation(fields: [classId], references: [id], onDelete: SetNull)
+  student     User         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
