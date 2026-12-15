@@ -6,7 +6,7 @@
   Post,
   Req,
   UseGuards,
-} from '@nestjs/common';
+} from '@nestjs/common';   
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateSchoolDto } from './dto/create-school.dto';
 import { SchoolsService } from './schools.service';
